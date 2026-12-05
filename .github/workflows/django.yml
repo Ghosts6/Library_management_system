@@ -27,8 +27,8 @@ jobs:
       run: |
        sudo apt-get install -y libldap2-dev libsasl2-dev
        python -m pip install --upgrade pip
-       pip install -r django/requirements.txt
+       pip install -r legacy/django/requirements.txt
     - name: Run Tests
       run: |
-        cd django
+        cd legacy/django
         python manage.py test
