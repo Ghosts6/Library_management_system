@@ -166,3 +166,7 @@ pnpm-debug.log*
 *.out
 *.exe
 *.class
+
+# Local library data
+data/
+.venv/
