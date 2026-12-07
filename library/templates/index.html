@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="header">
+  <div>
+    <h1>Books</h1>
+    <p class="muted" id="summary" aria-live="polite">&nbsp;</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn" id="import-btn" type="button" aria-label="Import library" title="Import library">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="hide-sm">Import library</span>
+    </button>
+    <button class="btn" id="export-btn" type="button" aria-label="Export library" title="Export library">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="hide-sm">Export library</span>
+    </button>
+    <button class="btn btn-primary" id="add-btn" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      Add book
+    </button>
+  </div>
+</header>
+
+<div class="search">
+  <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <input id="search" type="search" placeholder="Search title, author or borrower" aria-label="Search by title, author, genre or borrower" autocomplete="off">
+  <kbd class="search-hint" aria-hidden="true">/</kbd>
+</div>
+
+<div class="toolbar">
+  <div class="tabs" role="group" aria-label="Filter by status" id="filters">
+    <button type="button" class="tab" data-status="" aria-pressed="true">All <span class="tab-count" data-count="total"></span></button>
+    <button type="button" class="tab" data-status="available" aria-pressed="false">Available <span class="tab-count" data-count="available"></span></button>
+    <button type="button" class="tab" data-status="on_loan" aria-pressed="false">On loan <span class="tab-count" data-count="on_loan"></span></button>
+    <button type="button" class="tab" data-status="overdue" aria-pressed="false">Overdue <span class="tab-count" data-count="overdue"></span></button>
+  </div>
+  <label class="sort">
+    <span class="visually-hidden">Sort by</span>
+    <select id="sort">
+      <option value="newest">Newest</option>
+      <option value="title">Title</option>
+      <option value="author">Author</option>
+      <option value="year">Year</option>
+    </select>
+  </label>
+</div>
+
+<main>
+  <ul class="books" id="books" aria-label="Books"></ul>
+
+  <div class="empty" id="empty" hidden>
+    <p class="empty-title" id="empty-title">No books yet</p>
+    <p class="muted" id="empty-text">Add your first book or import a library to get started.</p>
+    <div class="actions" id="empty-actions">
+      <button class="btn" id="empty-import" type="button">Import library</button>
+      <button class="btn btn-primary" id="empty-add" type="button">Add book</button>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block after %}
+<!-- Add / edit book -->
+<dialog class="dialog" id="book-dialog" aria-labelledby="book-dialog-title">
+  <form id="book-form" novalidate>
+    <h2 id="book-dialog-title">Add book</h2>
+    <div class="field">
+      <label for="f-title">Title <span class="req" aria-hidden="true">*</span></label>
+      <input id="f-title" name="title" required autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="f-author">Author <span class="req" aria-hidden="true">*</span></label>
+      <input id="f-author" name="author" required autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="f-genre">Genre</label>
+      <input id="f-genre" name="genre" autocomplete="off" list="genres">
+      <datalist id="genres"></datalist>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="f-year">Year</label>
+        <input id="f-year" name="year" type="number" inputmode="numeric" min="0" max="9999">
+      </div>
+      <div class="field">
+        <label for="f-edition">Edition</label>
+        <input id="f-edition" name="edition" type="number" inputmode="numeric" min="1">
+      </div>
+    </div>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Lend book -->
+<dialog class="dialog" id="lend-dialog" aria-labelledby="lend-dialog-title">
+  <form id="lend-form" novalidate>
+    <div>
+      <h2 id="lend-dialog-title">Lend book</h2>
+      <p class="muted" id="lend-book"></p>
+    </div>
+    <div class="field">
+      <label for="l-borrower">Borrower <span class="req" aria-hidden="true">*</span></label>
+      <input id="l-borrower" name="borrower" required autocomplete="off" list="borrowers">
+      <datalist id="borrowers"></datalist>
+    </div>
+    <div class="field">
+      <label for="l-days">Loan length (days)</label>
+      <input id="l-days" name="days" type="number" inputmode="numeric" min="1" max="365" value="14">
+      <p class="hint" id="lend-due"></p>
+    </div>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit">Lend</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Import library -->
+<dialog class="dialog" id="import-dialog" aria-labelledby="import-dialog-title">
+  <form id="import-form" novalidate>
+    <div>
+      <h2 id="import-dialog-title">Import library</h2>
+      <p class="muted">Add books from a CSV or JSON file. Books already in your library are kept.</p>
+    </div>
+    <label class="dropzone" id="dropzone">
+      <input class="visually-hidden" type="file" id="import-file" name="file" accept=".csv,.json,text/csv,application/json">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="dropzone-title" id="dropzone-title">Choose a file or drop it here</span>
+      <span class="hint" id="dropzone-hint">.csv or .json · up to 2 MB</span>
+    </label>
+    <p class="notice ok" id="import-preview" aria-live="polite" hidden></p>
+    <p class="form-error" role="alert" hidden></p>
+    <p class="hint">Not sure about the file format? <a class="link" href="{{ url_for('faq') }}#import">See the FAQ</a></p>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" disabled>Import</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Export library -->
+<dialog class="dialog" id="export-dialog" aria-labelledby="export-dialog-title">
+  <form id="export-form" novalidate>
+    <div>
+      <h2 id="export-dialog-title">Export library</h2>
+      <p class="muted" id="export-count">Download a copy of your books.</p>
+    </div>
+    <fieldset class="choices">
+      <legend class="visually-hidden">File format</legend>
+      <label class="choice">
+        <input type="radio" name="format" value="csv" checked>
+        <span><strong>CSV spreadsheet</strong><span class="hint">Opens in Excel, Numbers or Google Sheets. Includes loan status.</span></span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="format" value="json">
+        <span><strong>JSON backup</strong><span class="hint">Book details only. Best for backups and importing later.</span></span>
+      </label>
+    </fieldset>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit">Download</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

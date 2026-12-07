@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ · Library{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <h1>Help &amp; FAQ</h1>
+  <p class="muted">How to manage books, loans and your library files, in the web app and from the command line.</p>
+</header>
+
+<main>
+  <section class="faq-group" aria-labelledby="faq-books">
+    <h2 id="faq-books">Books</h2>
+    <div class="faq">
+      <details id="add">
+        <summary>How do I add a book?</summary>
+        <div class="answer">
+          <ol>
+            <li>Click <strong>Add book</strong> at the top of the Books page, or press <kbd class="key">n</kbd>.</li>
+            <li>Fill in the <strong>title</strong> and <strong>author</strong>. Genre, year and edition are optional.</li>
+            <li>Click <strong>Add book</strong> to save it.</li>
+          </ol>
+          <p>From the command line:</p>
+          <pre><code>python -m library add --title "Dune" --author "Frank Herbert" --year 1965</code></pre>
+        </div>
+      </details>
+      <details id="edit">
+        <summary>How do I edit a book?</summary>
+        <div class="answer">
+          <p>Click the <strong>pencil icon</strong> next to the book, change any fields and click <strong>Save changes</strong>. To clear an optional field, leave it empty. Editing a book never affects its loan.</p>
+          <pre><code>python -m library update 3 --genre "Sci-Fi" --edition 2</code></pre>
+        </div>
+      </details>
+      <details id="delete">
+        <summary>How do I delete a book?</summary>
+        <div class="answer">
+          <p>Click the <strong>trash icon</strong>, then click the red <strong>Delete?</strong> button that appears to confirm. If you don't confirm within a few seconds, nothing happens. Deleting can't be undone, so export your library first if you want a backup.</p>
+          <pre><code>python -m library delete 3</code></pre>
+        </div>
+      </details>
+      <details id="search">
+        <summary>How do I find a book?</summary>
+        <div class="answer">
+          <p>Type in the search box (press <kbd class="key">/</kbd> to jump to it). It matches title, author, genre and borrower. Use the tabs to show only <strong>Available</strong>, <strong>On loan</strong> or <strong>Overdue</strong> books, and the menu on the right to sort.</p>
+          <pre><code>python -m library search tolkien
+python -m library list --status overdue --sort title</code></pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="faq-group" aria-labelledby="faq-loans">
+    <h2 id="faq-loans">Loans</h2>
+    <div class="faq">
+      <details id="lend">
+        <summary>How do I lend a book to someone?</summary>
+        <div class="answer">
+          <p>Click <strong>Lend</strong> on an available book, enter the borrower's name and how many days they can keep it (14 by default, up to 365). The due date is shown before you confirm.</p>
+          <pre><code>python -m library lend 3 --to "Sara" --days 10</code></pre>
+        </div>
+      </details>
+      <details id="return">
+        <summary>How do I mark a book as returned?</summary>
+        <div class="answer">
+          <p>Click <strong>Return</strong> on the book. It becomes available again straight away.</p>
+          <pre><code>python -m library return 3</code></pre>
+        </div>
+      </details>
+      <details id="overdue">
+        <summary>What does "overdue" mean?</summary>
+        <div class="answer">
+          <p>A book is overdue when today is past its due date. Overdue books get a red label and are counted at the top of the page. Use the <strong>Overdue</strong> tab or <code>python -m library stats</code> to see them.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="faq-group" aria-labelledby="faq-files">
+    <h2 id="faq-files">Import &amp; export</h2>
+    <div class="faq">
+      <details id="export">
+        <summary>How do I export my library?</summary>
+        <div class="answer">
+          <p>Click <strong>Export library</strong>, choose a format and click <strong>Download</strong>.</p>
+          <ul>
+            <li><strong>CSV spreadsheet</strong> opens in Excel, Numbers or Google Sheets and includes each book's loan status, borrower and due date.</li>
+            <li><strong>JSON backup</strong> holds the book details only, and is the easiest format to import later.</li>
+          </ul>
+          <pre><code>python -m library export -o books.csv
+python -m library export --format json -o books.json</code></pre>
+        </div>
+      </details>
+      <details id="import">
+        <summary>How do I import books?</summary>
+        <div class="answer">
+          <p>Click <strong>Import library</strong> and choose or drop a <code>.csv</code> or <code>.json</code> file (up to 2&nbsp;MB). The file is checked first and you'll see how many books it contains before anything is added.</p>
+          <p>Imported books are <strong>added</strong> to your library. Existing books are kept, and every imported book gets a new ID and starts as available.</p>
+          <pre><code>python -m library import books.csv</code></pre>
+        </div>
+      </details>
+      <details id="format">
+        <summary>What should an import file look like?</summary>
+        <div class="answer">
+          <p>Each book needs a <strong>title</strong> and <strong>author</strong>. <code>genre</code>, <code>year</code> and <code>edition</code> are optional; any other columns are ignored. A file exported from this app can be imported as-is.</p>
+          <p>CSV, with a header row:</p>
+          <pre><code>title,author,genre,year,edition
+Dune,Frank Herbert,Sci-Fi,1965,1
+Emma,Jane Austen,Classic,1815,</code></pre>
+          <p>JSON, as a list:</p>
+          <pre><code>[
+  {"title": "Dune", "author": "Frank Herbert", "year": 1965},
+  {"title": "Emma", "author": "Jane Austen"}
+]</code></pre>
+        </div>
+      </details>
+      <details id="import-error">
+        <summary>My import failed. What happened?</summary>
+        <div class="answer">
+          <p>If any book in the file is invalid, for example a missing author or a year that isn't a number, <strong>nothing is imported</strong> and the error tells you what's wrong. Fix the file and try again. Make sure the file ends in <code>.csv</code> or <code>.json</code> and is saved as UTF-8.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="faq-group" aria-labelledby="faq-more">
+    <h2 id="faq-more">More</h2>
+    <div class="faq">
+      <details id="cli">
+        <summary>Can I use it from the command line?</summary>
+        <div class="answer">
+          <p>Yes. Everything in the web app is also available as a command, and both use the same data.</p>
+          <pre><code>python -m library --help      # all commands
+python -m library list        # list books
+python -m library stats       # totals
+python -m library serve       # start the web app</code></pre>
+        </div>
+      </details>
+      <details id="data">
+        <summary>Where is my data stored?</summary>
+        <div class="answer">
+          <p>In a single file, <code>data/books.json</code>, next to the app. No database is needed. To use a different file, set the <code>LIBRARY_DATA</code> environment variable or pass <code>--data path/to/books.json</code> to the CLI. Export your library regularly to keep a backup.</p>
+        </div>
+      </details>
+      <details id="theme">
+        <summary>How do I switch between light and dark mode?</summary>
+        <div class="answer">
+          <p>Use the sun/moon button in the top bar. By default the app follows your system setting; once you pick a mode, your browser remembers it.</p>
+        </div>
+      </details>
+      <details id="shortcuts">
+        <summary>Are there keyboard shortcuts?</summary>
+        <div class="answer">
+          <ul>
+            <li><kbd class="key">/</kbd> focus the search box</li>
+            <li><kbd class="key">n</kbd> add a new book</li>
+            <li><kbd class="key">Esc</kbd> clear the search, or close a dialog</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <p class="faq-foot muted">Still stuck? <a class="link" href="{{ url_for('index') }}">Go back to your books</a></p>
+</main>
+{% endblock %}
+
+{% block after %}
+<script>
+  // Open the answer linked from elsewhere (e.g. /faq#import).
+  function openFromHash() {
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target && target.tagName === "DETAILS") { target.open = true; target.scrollIntoView({ block: "start" }); }
+  }
+  addEventListener("hashchange", openFromHash);
+  openFromHash();
+</script>
+{% endblock %}
