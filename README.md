@@ -107,11 +107,8 @@ Data modeling is a critical part of software development: it shapes how informat
 
 ## ⏯️ Video
 
-<!-- New demo video (web UI and CLI) goes here -->
+[Library_management_system.webm](https://github.com/user-attachments/assets/28c21315-5cc5-4255-9342-1c4c8a725e2a)
 
-Demo of the earlier Django version:
-
-[library.webm](https://github.com/Ghosts6/Library_management_system/assets/95994481/18f40d1b-4e9a-4860-847e-22f7942b19a5)
 
 ## 👤 Author
 
